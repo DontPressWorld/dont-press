@@ -72,6 +72,37 @@ h1 {
   border-radius: 8px;
   cursor: pointer;
 }
+.world {
+  margin-top: 28px;
+  padding: 18px 25px;
+  border: 1px solid #292929;
+  border-radius: 12px;
+  background: #111;
+  width: 100%;
+  max-width: 340px;
+}
+.world-label {
+  color: #888;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+#globalCount {
+  color: #ff3333;
+  font-size: 36px;
+  font-weight: bold;
+  margin: 8px 0 18px;
+  font-variant-numeric: tabular-nums;
+}
+#worldTimer {
+  font-size: 24px;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#status {
+  color: #888;
+  font-size: 11px;
+  margin-top: 14px;
+}
 footer {
   margin-top: 35px;
   font-size: 11px;
@@ -96,9 +127,30 @@ footer {
 <button id="share" hidden>CHALLENGE A FRIEND</button>
 </div>
 
+<div class="world">
+  <div class="world-label">GLOBAL BUTTON PRESSES</div>
+  <div id="globalCount">---</div>
+
+  <div class="world-label">WORLD TIME WITHOUT A PRESS</div>
+  <div id="worldTimer">--:--:--</div>
+
+  <div id="status">CONNECTING...</div>
+</div>
+
 <footer>DON'T PRESS WORLD © 2026</footer>
 
 <script>
+const SUPABASE_URL =
+  'https://wrmnhbynkjuetciqiwbk.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_QVtUJ6rw-hfU9krEHpL1mw_lWs3MPsq';
+
+const headers = {
+  'apikey': SUPABASE_KEY,
+  'Content-Type': 'application/json'
+};
+
 const timer = document.getElementById('timer');
 const button = document.getElementById('redButton');
 const message = document.getElementById('message');
@@ -106,10 +158,24 @@ const record = document.getElementById('record');
 const restart = document.getElementById('restart');
 const share = document.getElementById('share');
 
+const globalCount = document.getElementById('globalCount');
+const worldTimer = document.getElementById('worldTimer');
+const status = document.getElementById('status');
+
 let start = performance.now();
 let running = true;
 let score = 0;
-let best = Number(localStorage.getItem('best') || 0);
+let best = 0;
+
+try {
+  best = Number(localStorage.getItem('best') || 0) || 0;
+} catch(e) {}
+
+let lastGlobalPress = null;
+let sending = false;
+let loading = false;
+let highestCount = -1;
+let pressError = false;
 
 const messages = [
   "Whatever you do, don't press it.",
@@ -129,50 +195,174 @@ function format(s) {
     Math.floor(s * 10 % 10);
 }
 
+function formatWorld(s) {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor(s % 3600 / 60);
+  const sec = s % 60;
+
+  return [h,m,sec]
+    .map(n => String(n).padStart(2,'0'))
+    .join(':');
+}
+
 function updateRecord() {
   record.textContent = 'PERSONAL BEST: ' + format(best);
 }
 
+async function loadGlobal() {
+  if (loading) return;
+  loading = true;
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL +
+      '/rest/v1/game_state?id=eq.1&select=total_presses,last_pressed_at',
+      {
+        headers: headers,
+        cache: 'no-store'
+      }
+    );
+
+    if (!response.ok) throw new Error('Server error');
+
+    const data = await response.json();
+
+    if (!data.length) throw new Error('No game data');
+
+    const count = Number(data[0].total_presses);
+
+    if (count >= highestCount) {
+      highestCount = count;
+
+      globalCount.textContent =
+        count.toLocaleString('en-US');
+
+      lastGlobalPress =
+        new Date(data[0].last_pressed_at).getTime();
+    }
+
+    if (!pressError && !sending) {
+      status.textContent = '● CONNECTED';
+      status.style.color = '#33bb77';
+    }
+
+  } catch(e) {
+    if (!pressError) {
+      status.textContent = 'CONNECTION LOST — RETRYING';
+      status.style.color = '#ff5555';
+    }
+  } finally {
+    loading = false;
+  }
+}
+
+async function registerPress() {
+  if (sending) return;
+  sending = true;
+  pressError = false;
+
+  status.textContent = 'REGISTERING PRESS...';
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + '/rest/v1/rpc/press_button',
+      {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({})
+      }
+    );
+
+    if (!response.ok) throw new Error('Press rejected');
+
+    status.textContent = 'PRESS REGISTERED';
+    status.style.color = '#33bb77';
+
+  } catch(e) {
+    pressError = true;
+    status.textContent = 'PRESS NOT CONFIRMED';
+    status.style.color = '#ff5555';
+  } finally {
+    sending = false;
+    restart.disabled = false;
+    loadGlobal();
+  }
+}
+
 updateRecord();
+loadGlobal();
+
+setInterval(loadGlobal, 5000);
 
 setInterval(() => {
+  if (Number.isFinite(lastGlobalPress)) {
+    worldTimer.textContent = formatWorld(
+      (Date.now() - lastGlobalPress) / 1000
+    );
+  }
+
   if (!running) return;
+
   score = (performance.now() - start) / 1000;
   timer.textContent = format(score);
+
   message.textContent = messages[
     Math.min(Math.floor(score / 10), messages.length - 1)
   ];
 }, 100);
 
 button.onclick = () => {
-  if (!running) return;
+  if (!running || sending) return;
+
   score = (performance.now() - start) / 1000;
   running = false;
+
   timer.textContent = format(score);
   button.innerHTML = 'YOU<br>FAILED';
   message.textContent = 'Curiosity wins again.';
+
   if (score > best) {
     best = score;
-    localStorage.setItem('best', best);
+
+    try {
+      localStorage.setItem('best', best);
+    } catch(e) {}
+
     message.textContent = 'NEW PERSONAL RECORD!';
   }
+
   updateRecord();
+
   restart.hidden = false;
+  restart.disabled = true;
   share.hidden = false;
+
   if (navigator.vibrate) navigator.vibrate(200);
+
+  registerPress();
 };
 
 restart.onclick = () => {
+  if (sending) return;
+
   start = performance.now();
+  score = 0;
   running = true;
+
+  timer.textContent = '00:00.0';
+  message.textContent = messages[0];
   button.innerHTML = "DON'T<br>PRESS";
+
   restart.hidden = true;
   share.hidden = true;
+  share.textContent = 'CHALLENGE A FRIEND';
 };
 
 share.onclick = async () => {
   const text = "I resisted the red button for " +
     format(score) + ". Can you beat me?";
+
   try {
     if (navigator.share) {
       await navigator.share({
@@ -184,6 +374,7 @@ share.onclick = async () => {
       await navigator.clipboard.writeText(
         text + " " + location.href
       );
+
       share.textContent = 'LINK COPIED!';
     }
   } catch(e) {}
