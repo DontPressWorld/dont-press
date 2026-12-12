@@ -6,8 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
 <title>DON'T PRESS</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: #080808;
@@ -21,48 +23,62 @@ body {
   justify-content: center;
   padding: 20px;
 }
+
 h1 {
   font-size: 42px;
   letter-spacing: 5px;
   margin-bottom: 10px;
 }
+
 .subtitle {
   color: #888;
   font-size: 13px;
   letter-spacing: 3px;
 }
+
 #timer {
   font-size: 48px;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
   margin: 30px 0;
 }
+
 #redButton {
   width: 210px;
   height: 210px;
   border-radius: 50%;
   border: 8px solid #660000;
-  background: radial-gradient(circle at 35% 25%, #ff5555, #d00000 60%, #780000);
-  box-shadow: 0 12px 0 #390000, 0 0 50px #ff000055;
+  background: radial-gradient(
+    circle at 35% 25%,
+    #ff5555,
+    #d00000 60%,
+    #780000
+  );
+  box-shadow: 0 12px 0 #390000,
+    0 0 50px #ff000055;
   color: white;
   font-size: 26px;
   font-weight: bold;
   cursor: pointer;
   touch-action: manipulation;
 }
+
 #redButton:active {
   transform: translateY(8px);
 }
+
 #message {
   min-height: 50px;
   margin-top: 35px;
   color: #aaa;
   font-size: 18px;
 }
+
 #record {
   color: #777;
   font-size: 14px;
 }
+
 #restart, #share {
   padding: 12px 24px;
   margin: 8px;
@@ -72,6 +88,12 @@ h1 {
   border-radius: 8px;
   cursor: pointer;
 }
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .world {
   margin-top: 28px;
   padding: 18px 25px;
@@ -81,11 +103,13 @@ h1 {
   width: 100%;
   max-width: 340px;
 }
+
 .world-label {
   color: #888;
   font-size: 11px;
   letter-spacing: 2px;
 }
+
 #globalCount {
   color: #ff3333;
   font-size: 36px;
@@ -93,53 +117,128 @@ h1 {
   margin: 8px 0 18px;
   font-variant-numeric: tabular-nums;
 }
+
 #worldTimer {
   font-size: 24px;
   margin-top: 8px;
   font-variant-numeric: tabular-nums;
 }
+
+.record-box {
+  border-top: 1px solid #292929;
+  margin-top: 20px;
+  padding-top: 20px;
+}
+
+#worldRecord {
+  color: #e8bd63;
+  font-size: 30px;
+  font-weight: bold;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+#recordStatus {
+  color: #e8bd63;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-top: 10px;
+  min-height: 12px;
+}
+
 #status {
   color: #888;
   font-size: 11px;
-  margin-top: 14px;
+  margin-top: 18px;
 }
+
 footer {
   margin-top: 35px;
   font-size: 11px;
   color: #555;
   letter-spacing: 2px;
 }
+
+@media (max-width: 360px) {
+  h1 { font-size: 34px; }
+  #redButton {
+    width: 190px;
+    height: 190px;
+  }
+}
 </style>
 </head>
+
 <body>
 
-<div class="subtitle">THE WORLD'S SIMPLEST CHALLENGE</div>
+<div class="subtitle">
+THE WORLD'S SIMPLEST CHALLENGE
+</div>
+
 <h1>DON'T PRESS</h1>
+
 <div id="timer">00:00.0</div>
 
-<button id="redButton">DON'T<br>PRESS</button>
+<button id="redButton">
+DON'T<br>PRESS
+</button>
 
-<div id="message">Whatever you do, don't press it.</div>
+<div id="message">
+Whatever you do, don't press it.
+</div>
+
 <div id="record"></div>
 
 <div>
-<button id="restart" hidden>TRY AGAIN</button>
-<button id="share" hidden>CHALLENGE A FRIEND</button>
+  <button id="restart" hidden>
+    TRY AGAIN
+  </button>
+
+  <button id="share" hidden>
+    CHALLENGE A FRIEND
+  </button>
 </div>
 
 <div class="world">
-  <div class="world-label">GLOBAL BUTTON PRESSES</div>
+
+  <div class="world-label">
+    GLOBAL BUTTON PRESSES
+  </div>
+
   <div id="globalCount">---</div>
 
-  <div class="world-label">WORLD TIME WITHOUT A PRESS</div>
+  <div class="world-label">
+    WORLD TIME WITHOUT A PRESS
+  </div>
+
   <div id="worldTimer">--:--:--</div>
 
-  <div id="status">CONNECTING...</div>
+  <div class="record-box">
+
+    <div class="world-label">
+      🏆 WORLD RECORD
+    </div>
+
+    <div id="worldRecord">
+      --:--:--
+    </div>
+
+    <div id="recordStatus"></div>
+
+  </div>
+
+  <div id="status">
+    CONNECTING...
+  </div>
+
 </div>
 
-<footer>DON'T PRESS WORLD © 2026</footer>
+<footer>
+DON'T PRESS WORLD © 2026
+</footer>
 
 <script>
+
 const SUPABASE_URL =
   'https://wrmnhbynkjuetciqiwbk.supabase.co';
 
@@ -151,16 +250,38 @@ const headers = {
   'Content-Type': 'application/json'
 };
 
-const timer = document.getElementById('timer');
-const button = document.getElementById('redButton');
-const message = document.getElementById('message');
-const record = document.getElementById('record');
-const restart = document.getElementById('restart');
-const share = document.getElementById('share');
+const timer =
+  document.getElementById('timer');
 
-const globalCount = document.getElementById('globalCount');
-const worldTimer = document.getElementById('worldTimer');
-const status = document.getElementById('status');
+const button =
+  document.getElementById('redButton');
+
+const message =
+  document.getElementById('message');
+
+const record =
+  document.getElementById('record');
+
+const restart =
+  document.getElementById('restart');
+
+const share =
+  document.getElementById('share');
+
+const globalCount =
+  document.getElementById('globalCount');
+
+const worldTimer =
+  document.getElementById('worldTimer');
+
+const worldRecord =
+  document.getElementById('worldRecord');
+
+const recordStatus =
+  document.getElementById('recordStatus');
+
+const status =
+  document.getElementById('status');
 
 let start = performance.now();
 let running = true;
@@ -168,14 +289,18 @@ let score = 0;
 let best = 0;
 
 try {
-  best = Number(localStorage.getItem('best') || 0) || 0;
+  best = Number(
+    localStorage.getItem('best') || 0
+  ) || 0;
 } catch(e) {}
 
 let lastGlobalPress = null;
+let savedWorldRecord = 0;
+let highestCount = -1;
 let sending = false;
 let loading = false;
-let highestCount = -1;
 let pressError = false;
+let serverOffset = 0;
 
 const messages = [
   "Whatever you do, don't press it.",
@@ -184,19 +309,28 @@ const messages = [
   "Nobody will know.",
   "What are you afraid of?",
   "You know you want to.",
-  "Impressive. But can you resist forever?"
+  "Impressive. But can you resist forever?",
+  "The button is waiting.",
+  "Don't disappoint the world.",
+  "How long can you survive?"
 ];
 
 function format(s) {
+
   const m = Math.floor(s / 60);
   const sec = Math.floor(s % 60);
-  return String(m).padStart(2,'0') + ':' +
-    String(sec).padStart(2,'0') + '.' +
+
+  return String(m).padStart(2,'0') +
+    ':' +
+    String(sec).padStart(2,'0') +
+    '.' +
     Math.floor(s * 10 % 10);
 }
 
 function formatWorld(s) {
+
   s = Math.max(0, Math.floor(s));
+
   const h = Math.floor(s / 3600);
   const m = Math.floor(s % 3600 / 60);
   const sec = s % 60;
@@ -207,66 +341,131 @@ function formatWorld(s) {
 }
 
 function updateRecord() {
-  record.textContent = 'PERSONAL BEST: ' + format(best);
+
+  record.textContent =
+    'PERSONAL BEST: ' + format(best);
+}
+
+function setStatus(text, color) {
+
+  status.textContent = text;
+  status.style.color = color;
+}
+
+function applyGlobal(data) {
+
+  const count = Number(data.total_presses);
+
+  const lastPress =
+    new Date(data.last_pressed_at).getTime();
+
+  const newRecord =
+    Number(data.world_record_seconds || 0);
+
+  if (!Number.isFinite(count) ||
+      !Number.isFinite(lastPress)) {
+    throw new Error('Invalid game data');
+  }
+
+  if (count < highestCount) return;
+
+  highestCount = count;
+
+  globalCount.textContent =
+    count.toLocaleString('en-US');
+
+  lastGlobalPress = lastPress;
+
+  savedWorldRecord = Math.max(
+    savedWorldRecord,
+    newRecord
+  );
 }
 
 async function loadGlobal() {
+
   if (loading) return;
+
   loading = true;
 
   try {
+
+    const requestStart = Date.now();
+
     const response = await fetch(
       SUPABASE_URL +
-      '/rest/v1/game_state?id=eq.1&select=total_presses,last_pressed_at',
+      '/rest/v1/game_state?id=eq.1' +
+      '&select=total_presses,' +
+      'last_pressed_at,world_record_seconds',
       {
         headers: headers,
         cache: 'no-store'
       }
     );
 
-    if (!response.ok) throw new Error('Server error');
+    if (!response.ok) {
+      throw new Error('Server error');
+    }
+
+    const serverDate = Date.parse(
+      response.headers.get('Date') || ''
+    );
+
+    if (Number.isFinite(serverDate)) {
+
+      serverOffset = serverDate -
+        (requestStart + Date.now()) / 2;
+    }
 
     const data = await response.json();
 
-    if (!data.length) throw new Error('No game data');
-
-    const count = Number(data[0].total_presses);
-
-    if (count >= highestCount) {
-      highestCount = count;
-
-      globalCount.textContent =
-        count.toLocaleString('en-US');
-
-      lastGlobalPress =
-        new Date(data[0].last_pressed_at).getTime();
+    if (!data.length) {
+      throw new Error('No game data');
     }
 
+    applyGlobal(data[0]);
+
     if (!pressError && !sending) {
-      status.textContent = '● CONNECTED';
-      status.style.color = '#33bb77';
+
+      setStatus(
+        '● CONNECTED',
+        '#33bb77'
+      );
     }
 
   } catch(e) {
-    if (!pressError) {
-      status.textContent = 'CONNECTION LOST — RETRYING';
-      status.style.color = '#ff5555';
+
+    if (!pressError && !sending) {
+
+      setStatus(
+        'CONNECTION LOST — RETRYING',
+        '#ff5555'
+      );
     }
+
   } finally {
+
     loading = false;
   }
 }
 
 async function registerPress() {
+
   if (sending) return;
+
   sending = true;
   pressError = false;
 
-  status.textContent = 'REGISTERING PRESS...';
+  setStatus(
+    'REGISTERING PRESS...',
+    '#888'
+  );
 
   try {
+
     const response = await fetch(
-      SUPABASE_URL + '/rest/v1/rpc/press_button',
+      SUPABASE_URL +
+      '/rest/v1/rpc/press_button',
       {
         method: 'POST',
         headers: headers,
@@ -274,18 +473,49 @@ async function registerPress() {
       }
     );
 
-    if (!response.ok) throw new Error('Press rejected');
+    if (!response.ok) {
+      throw new Error('Press rejected');
+    }
 
-    status.textContent = 'PRESS REGISTERED';
-    status.style.color = '#33bb77';
+    const result = await response.json();
+
+    if (result.success === false) {
+
+      pressError = true;
+
+      setStatus(
+        'TOO MANY PRESSES — NOT COUNTED',
+        '#e8bd63'
+      );
+
+    } else if (result.success === true) {
+
+      applyGlobal(result);
+
+      setStatus(
+        'PRESS REGISTERED',
+        '#33bb77'
+      );
+
+    } else {
+
+      throw new Error('Unconfirmed press');
+    }
 
   } catch(e) {
+
     pressError = true;
-    status.textContent = 'PRESS NOT CONFIRMED';
-    status.style.color = '#ff5555';
+
+    setStatus(
+      'PRESS NOT CONFIRMED',
+      '#ff5555'
+    );
+
   } finally {
+
     sending = false;
     restart.disabled = false;
+
     loadGlobal();
   }
 }
@@ -295,41 +525,84 @@ loadGlobal();
 
 setInterval(loadGlobal, 5000);
 
+document.addEventListener(
+  'visibilitychange',
+  () => {
+    if (!document.hidden) {
+      loadGlobal();
+    }
+  }
+);
+
 setInterval(() => {
+
   if (Number.isFinite(lastGlobalPress)) {
-    worldTimer.textContent = formatWorld(
-      (Date.now() - lastGlobalPress) / 1000
+
+    const elapsed = Math.max(
+      0,
+      (Date.now() + serverOffset -
+      lastGlobalPress) / 1000
     );
+
+    worldTimer.textContent =
+      formatWorld(elapsed);
+
+    worldRecord.textContent =
+      formatWorld(
+        Math.max(savedWorldRecord, elapsed)
+      );
+
+    recordStatus.textContent =
+      Math.floor(elapsed) > savedWorldRecord
+      ? '● NEW RECORD IN PROGRESS'
+      : 'BEST WORLD TIME';
+
   }
 
   if (!running) return;
 
-  score = (performance.now() - start) / 1000;
+  score =
+    (performance.now() - start) / 1000;
+
   timer.textContent = format(score);
 
   message.textContent = messages[
-    Math.min(Math.floor(score / 10), messages.length - 1)
+    Math.min(
+      Math.floor(score / 10),
+      messages.length - 1
+    )
   ];
+
 }, 100);
 
 button.onclick = () => {
+
   if (!running || sending) return;
 
-  score = (performance.now() - start) / 1000;
+  score =
+    (performance.now() - start) / 1000;
+
   running = false;
 
   timer.textContent = format(score);
+
   button.innerHTML = 'YOU<br>FAILED';
-  message.textContent = 'Curiosity wins again.';
+
+  message.textContent =
+    'Curiosity wins again.';
 
   if (score > best) {
+
     best = score;
 
     try {
+
       localStorage.setItem('best', best);
+
     } catch(e) {}
 
-    message.textContent = 'NEW PERSONAL RECORD!';
+    message.textContent =
+      'NEW PERSONAL RECORD!';
   }
 
   updateRecord();
@@ -338,47 +611,68 @@ button.onclick = () => {
   restart.disabled = true;
   share.hidden = false;
 
-  if (navigator.vibrate) navigator.vibrate(200);
+  if (navigator.vibrate) {
+    navigator.vibrate(200);
+  }
 
   registerPress();
 };
 
 restart.onclick = () => {
+
   if (sending) return;
 
   start = performance.now();
+
   score = 0;
   running = true;
+  pressError = false;
 
   timer.textContent = '00:00.0';
+
   message.textContent = messages[0];
+
   button.innerHTML = "DON'T<br>PRESS";
 
   restart.hidden = true;
   share.hidden = true;
-  share.textContent = 'CHALLENGE A FRIEND';
+
+  share.textContent =
+    'CHALLENGE A FRIEND';
+
+  loadGlobal();
 };
 
 share.onclick = async () => {
-  const text = "I resisted the red button for " +
-    format(score) + ". Can you beat me?";
+
+  const text =
+    "I resisted the red button for " +
+    format(score) +
+    ". Can you beat me?";
 
   try {
+
     if (navigator.share) {
+
       await navigator.share({
         title: "DON'T PRESS",
         text: text,
         url: location.href
       });
+
     } else {
+
       await navigator.clipboard.writeText(
         text + " " + location.href
       );
 
       share.textContent = 'LINK COPIED!';
     }
+
   } catch(e) {}
 };
+
 </script>
+
 </body>
 </html>
